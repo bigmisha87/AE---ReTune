@@ -1,0 +1,10 @@
+# macOS shell scripts must keep LF endings — a CRLF .command file fails to
+# run on macOS with a misleading "bad interpreter" error.
+*.command text eol=lf
+*.sh      text eol=lf
+
+# Windows batch files want CRLF.
+*.bat     text eol=crlf
+
+# Everything else: normalise in the repo, check out native.
+* text=auto

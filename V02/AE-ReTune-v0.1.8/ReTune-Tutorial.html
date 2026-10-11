@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReTune — מדריך שימוש</title>
+<style>
+  :root{
+    --bg:#1b1b1b; --card:#242424; --card2:#2b2b2b; --fg:#ededed; --dim:#a0a0a0;
+    --line:rgba(255,255,255,.10); --accent:#e8944a; --good:#5fbf6a;
+    --bad:#d05c5c; --code:#111; --codefg:#f0c98a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:"Segoe UI","Assistant","Heebo",Arial,sans-serif;
+    font-size:16px; line-height:1.8; padding:0 0 80px;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:0 22px}
+
+  header.top{
+    background:linear-gradient(160deg,#2f2419,#1b1b1b 65%);
+    border-bottom:1px solid var(--line); padding:46px 0 34px; margin-bottom:34px;
+  }
+  header.top h1{margin:0 0 8px;font-size:40px;letter-spacing:-.5px}
+  header.top .sub{color:var(--dim);font-size:18px;margin:0}
+  .stamp{color:#6f6f6f;font-size:13px;margin-top:14px}
+
+  h2{
+    font-size:24px;margin:46px 0 14px;padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  h2 .n{
+    display:inline-block;min-width:34px;height:34px;line-height:34px;text-align:center;
+    background:var(--accent);color:#1b1b1b;border-radius:9px;font-size:17px;
+    margin-left:12px;font-weight:700;
+  }
+  h3{font-size:18px;margin:26px 0 8px;color:#fff}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0;padding-inline-start:26px}
+  li{margin:7px 0}
+
+  /* כל מונח לועזי יושב באי משלו כדי שסדר הקריאה לא יתהפך */
+  code,.en{
+    direction:ltr; unicode-bidi:isolate; display:inline-block;
+    background:var(--code); color:var(--codefg);
+    border:1px solid rgba(255,255,255,.08); border-radius:6px;
+    padding:1px 7px; font-family:Consolas,"SF Mono",Menlo,monospace;
+    font-size:.88em; white-space:nowrap;
+  }
+  .btnname{background:#33404d;color:#cfe4f7;border-color:rgba(120,180,240,.25)}
+  .pathname{background:#101c14;color:#9fd8ab;border-color:rgba(120,200,140,.2);white-space:normal}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:16px 0}
+  .card h3:first-child{margin-top:0}
+
+  .note{border-inline-start:4px solid var(--accent);background:#2a2119;border-radius:0 10px 10px 0;padding:14px 18px;margin:16px 0}
+  .note.good{border-color:var(--good);background:#1c2a1e}
+  .note.bad{border-color:var(--bad);background:#2c1c1c}
+  .note b{display:block;margin-bottom:4px}
+
+  .steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+  .steps>li{
+    counter-increment:s; position:relative; background:var(--card2);
+    border:1px solid var(--line); border-radius:11px;
+    padding:16px 62px 16px 20px; margin:10px 0;
+  }
+  .steps>li::before{
+    content:counter(s); position:absolute; right:18px; top:14px;
+    width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;
+    background:var(--accent);color:#1b1b1b;font-weight:700;font-size:15px;
+  }
+  .steps>li b{display:block;margin-bottom:2px;font-size:17px}
+  .steps>li .d{color:#c8c8c8}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:right;vertical-align:top}
+  th{background:#2e2e2e;font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+  .two{display:flex;gap:16px;flex-wrap:wrap}
+  .two>div{flex:1 1 320px}
+
+  .pill{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:600;direction:ltr;unicode-bidi:isolate}
+  .pill.g{background:#1f3a24;color:#8fe0a0;border:1px solid #35603d}
+  .pill.a{background:#3a3320;color:#e5c67c;border:1px solid #635634}
+  .pill.x{background:#333;color:#bbb;border:1px solid #4a4a4a}
+
+  .faq{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+  .faq summary{cursor:pointer;padding:14px 20px;font-weight:600;list-style:none;background:var(--card2)}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::before{content:"\25C2";color:var(--accent);margin-inline-end:10px;display:inline-block;transition:.15s}
+  .faq[open] summary::before{transform:rotate(-90deg)}
+  .faq .body{padding:6px 20px 16px}
+
+  .panelmap{background:#151515;border:1px solid var(--line);border-radius:12px;padding:6px 0;margin:16px 0}
+  .panelmap .r{display:flex;gap:14px;padding:11px 20px;border-bottom:1px solid rgba(255,255,255,.05)}
+  .panelmap .r:last-child{border-bottom:0}
+  .panelmap .k{flex:0 0 200px}
+  .panelmap .v{flex:1;color:#c8c8c8}
+
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:#777;font-size:14px}
+  @media print{body{background:#fff;color:#000}.card,.panelmap,.faq{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>ReTune</h1>
+    <p class="sub">מקצרים מוסיקה לאורך מדויק — בלי לצאת מ־<span class="en">After Effects</span></p>
+    <div class="stamp">גרסה <span class="en">0.1.8</span> · מדריך מעודכן ל־24.08.2026</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="card">
+  <h3>מה הכלי עושה, בשורה אחת</h3>
+  <p>
+    לוקחים שיר באורך שלוש דקות, אומרים לכלי "אני רוצה ממנו בדיוק 30 שניות", והוא מחפש בתוך השיר
+    נקודות שנשמעות מוזיקלית דומות ותופר ביניהן. התוצאה היא שיר שלם וקצר יותר — עם התחלה, אמצע וסוף אמיתי —
+    ולא שיר שנקטע באמצע.
+  </p>
+</div>
+
+<h2><span class="n">1</span>לפני שמתחילים</h2>
+
+<table>
+  <thead><tr><th>מה צריך</th><th>פירוט</th></tr></thead>
+  <tbody>
+    <tr><td>תוכנה</td><td><span class="en">After Effects 2021</span> ומעלה (גרסה <span class="en">18.0</span> ומעלה)</td></tr>
+    <tr><td>ווינדוס</td><td><span class="en">Windows 10 / 11</span>, מעבד <span class="en">64-bit</span></td></tr>
+    <tr><td>מק</td><td>מק עם שבב <span class="en">Apple Silicon</span> — כלומר <span class="en">M1</span> ומעלה. מקים ישנים עם מעבד <span class="en">Intel</span> אינם נתמכים בגרסה הזו.</td></tr>
+    <tr><td>מקום בדיסק</td><td>כ־200 מגה. התוסף עצמו קטן, אבל מודל זיהוי הקצב שוקל 79 מגה.</td></tr>
+    <tr><td>הרשאות מנהל</td><td>לא צריך. ההתקנה כולה נכנסת לתיקיית המשתמש שלך.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">2</span>התקנה</h2>
+
+<h3>ווינדוס</h3>
+<ol class="steps">
+  <li><b>לחלץ את הקובץ</b><span class="d">קליק ימני על <code>AE-ReTune-v0.1.8-install.zip</code> ואז "חלץ הכל". חשוב לחלץ — לא לעבוד מתוך הזיפ.</span></li>
+  <li><b>להריץ את המתקין</b><span class="d">לחיצה כפולה על <code>install-windows.bat</code>. ייפתח חלון שחור, ההעתקה לוקחת כמה שניות, ובסוף מופיעה המילה <span class="en">Done</span>. מקישים על מקש כלשהו כדי לסגור.</span></li>
+  <li><b>לסגור לגמרי את אפטר אפקטס</b><span class="d">לא למזער — לסגור. ואז לפתוח מחדש.</span></li>
+  <li><b>לפתוח את הפאנל</b><span class="d">בתפריט העליון: <span class="btnname">Window</span> ← <span class="btnname">Extensions</span> ← <span class="btnname">ReTune</span>. אפשר לגרור את הפאנל ולעגן אותו איפה שנוח.</span></li>
+</ol>
+
+<h3>מק</h3>
+<ol class="steps">
+  <li><b>לחלץ את הקובץ</b><span class="d">לחיצה כפולה על הזיפ.</span></li>
+  <li><b>להריץ את המתקין</b><span class="d">קליק ימני על <code>install-mac.command</code> ואז <span class="btnname">Open</span>, ומאשרים. בלחיצה כפולה רגילה מק יחסום את הקובץ.</span></li>
+  <li><b>ייתכן שתתבקש סיסמה</b><span class="d">רק במקרה אחד: אם קיימת התקנה ישנה של הכלי בתיקייה המשותפת לכל המחשב, המתקין יציע להסיר אותה. זה רצוי — התקנה כזו לא נפתחת ממילא.</span></li>
+  <li><b>לסגור לגמרי את אפטר אפקטס ולפתוח מחדש</b><span class="d">ואז: <span class="btnname">Window</span> ← <span class="btnname">Extensions</span> ← <span class="btnname">ReTune</span>.</span></li>
+</ol>
+
+<div class="note">
+  <b>מה המתקין עושה בעצם</b>
+  מעתיק את התוסף לתיקיית התוספים האישית שלך, מעתיק את מודל זיהוי הקצב לתיקייה נפרדת
+  (<span class="pathname">%APPDATA%\reamix\models</span> בווינדוס), ומדליק באפטר אפקטס את האפשרות להריץ תוספים שאינם חתומים.
+  הכל בתוך המשתמש שלך, בלי לגעת במערכת.
+</div>
+
+<h2><span class="n">3</span>סיור מהיר בפאנל</h2>
+
+<div class="panelmap">
+  <div class="r"><div class="k">שורת המצב <span class="en">&#9834;</span></div><div class="v">מראה איזו שכבת מוסיקה בחרת ומה אורכה. כל עוד לא נבחרה שכבה — כתוב כאן מה חסר.</div></div>
+  <div class="r"><div class="k"><span class="btnname">Target duration</span></div><div class="v">האורך שאתה רוצה, בשניות.</div></div>
+  <div class="r"><div class="k"><span class="btnname">Match comp length</span></div><div class="v">ממלא אוטומטית את אורך הקומפוזיציה — למוסיקת רקע שצריכה לכסות את כל הסרטון.</div></div>
+  <div class="r"><div class="k"><span class="btnname">Create Shortened Copy</span></div><div class="v">הכפתור הראשי. עושה את כל העבודה.</div></div>
+  <div class="r"><div class="k"><span class="btnname">Markers</span></div><div class="v">סימון אזורים שחייבים להישאר, או שאסור להשתמש בהם.</div></div>
+  <div class="r"><div class="k"><span class="btnname">Tuning</span></div><div class="v">ארבעה סליידרים לכוונון עדין. בהתחלה אפשר להתעלם מהם.</div></div>
+  <div class="r"><div class="k"><span class="btnname">Log</span></div><div class="v">יומן: מה נמצא, כמה תפרים, ומה נכנס לקומפוזיציה. אם משהו נכשל — ההסבר מופיע כאן.</div></div>
+  <div class="r"><div class="k"><span class="en">?</span></div><div class="v">מדריך מקוצר בתוך הפאנל עצמו.</div></div>
+  <div class="r"><div class="k"><span class="en">&#8635;</span></div><div class="v">טעינה מחדש של הממשק. שימושי אם הפאנל נתקע.</div></div>
+</div>
+
+<h2><span class="n">4</span>השימוש הבסיסי — חמישה צעדים</h2>
+
+<ol class="steps">
+  <li><b>גוררים את קובץ המוסיקה לקומפוזיציה</b>
+      <span class="d">שיר רגיל, בפורמט <span class="en">WAV</span> או <span class="en">MP3</span>.</span></li>
+  <li><b>לוחצים על שכבת המוסיקה בטיימליין</b>
+      <span class="d">שורת המצב בפאנל צריכה להשתנות ולהראות את שם השכבה ואת אורכה. אם היא לא משתנה — לוחצים שוב על השכבה.</span></li>
+  <li><b>קובעים אורך</b>
+      <span class="d">מקלידים מספר שניות בשדה <span class="btnname">Target duration</span>, או מסמנים <span class="btnname">Match comp length</span> כדי לקבל בדיוק את אורך הקומפוזיציה.</span></li>
+  <li><b>לוחצים על <span class="btnname">Create Shortened Copy</span></b>
+      <span class="d">בפעם הראשונה על כל קובץ הניתוח לוקח בערך 15–20 שניות. אחר כך, על אותו קובץ, זה עניין של שניות בודדות.</span></li>
+  <li><b>מקבלים שכבה חדשה</b>
+      <span class="d">הגרסה המקוצרת נכנסת ממש מעל השכבה המקורית, מתחילה באותו זמן, והמקור מושתק אוטומטית. הכל בצעד ביטול אחד — <span class="en">Ctrl+Z</span> מחזיר את המצב לקדמותו.</span></li>
+</ol>
+
+<div class="note good">
+  <b>איפה הקובץ החדש נשמר</b>
+  ליד קובץ המקור, בתוך תיקייה בשם <span class="pathname">ReTune</span>, עם שם שכולל את האורך —
+  למשל <span class="pathname">MyTrack - 30s ReTune.wav</span>. זה קובץ רגיל לכל דבר, אפשר להשתמש בו בכל מקום.
+</div>
+
+<div class="note">
+  <b>הסימונים הכתומים על השכבה החדשה</b>
+  כל סימון כזה הוא נקודת תפר — מקום שבו הכלי חיבר שני חלקים מהשיר. אפשר להצמיד אליהם חיתוכי וידאו,
+  כי אלו הרגעים המוזיקליים החזקים בגרסה החדשה.
+</div>
+
+<h2><span class="n">5</span>לתת לכלי להמליץ</h2>
+
+<p>
+  הכפתור <span class="btnname">Analyse track &amp; suggest settings</span> עושה שני דברים.
+  ראשית הוא מודד את קצב השיר ומכוון בשבילך את ארבעת הסליידרים.
+  שנית — וזה החלק השימושי באמת — הוא בודק בפועל אילו אורכים השיר הזה מסוגל לתת, ומציג אותם כשורת כפתורים:
+</p>
+
+<ul>
+  <li><span class="pill g">30s</span> ירוק — האורך הזה יוצא נקי. לחיצה עליו ממלאת אותו בשדה היעד.</li>
+  <li><span class="pill a">45s</span> כתום — יוצא, אבל התוצאה תסטה מהמספר שביקשת.</li>
+  <li><span class="pill x">15s</span> אפור — באורך הזה לא מצליחים להגיע לסיום אמיתי של השיר.</li>
+</ul>
+
+<p>
+  זו הדרך המהירה ביותר לענות על השאלה "כמה בכלל אפשר לסחוט מהשיר הזה", בלי לנחש.
+  הבדיקה לוקחת עוד כמה שניות אחרי הניתוח הראשוני.
+</p>
+
+<h2><span class="n">6</span>סימוני שמירה והחרגה</h2>
+
+<p>
+  לפעמים יש קטע בשיר שחייב להיכנס — הסולו, הפזמון האחרון — או קטע שאסור שייכנס, למשל שירה שמפריעה לקריינות.
+  בדיוק לשם כך קיימים הסימונים:
+</p>
+
+<ol class="steps">
+  <li><b>מזיזים את סמן הזמן</b><span class="d">לנקודה שבה מתחיל הקטע, ומוודאים שהוא נמצא בתוך תחום שכבת המוסיקה שנבחרה.</span></li>
+  <li><b>לוחצים על <span class="btnname">+ Keep marker</span> הירוק, או על <span class="btnname">+ Drop marker</span> האדום</b>
+      <span class="d">הסימון נוצר על השכבה באורך התחלתי של 4 שניות.</span></li>
+  <li><b>מותחים את הסימון בטיימליין</b><span class="d">גוררים את הקצה שלו כך שיכסה בדיוק את הקטע. זה הצעד שהכי קל לשכוח — בלי מתיחה הסימון מכסה רק 4 שניות.</span></li>
+  <li><b>מריצים כרגיל</b><span class="d">שימו לב שהכפתור הראשי משנה את הכיתוב שלו ומודיע שהוא מתחשב בסימונים.</span></li>
+</ol>
+
+<div class="two">
+  <div class="card">
+    <h3>ירוק — <span class="btnname">Keep</span></h3>
+    <p>הקטע הזה <b>חייב</b> להופיע בתוצאה. אם אין דרך להכניס אותו באורך שביקשת, הכלי יגיד זאת במפורש ולא ייבא כלום — במקום להחזיר תוצאה שמתעלמת מהבקשה.</p>
+  </div>
+  <div class="card">
+    <h3>אדום — <span class="btnname">Drop</span></h3>
+    <p>הקטע הזה נמחק מהשיר עוד לפני החיפוש, כך שפיזית אין לכלי אפשרות להשתמש בו.</p>
+  </div>
+</div>
+
+<div class="note">
+  <b>נקודה חשובה</b>
+  הסימונים אינם מחליפים את אורך היעד — הם רק מגבילים אותו. גם עם סימונים, המספר שכתוב בשדה
+  <span class="btnname">Target duration</span> הוא זה שקובע את האורך הסופי.
+</div>
+
+<h2><span class="n">7</span>ארבעת הסליידרים</h2>
+
+<p>אפשר בהחלט לעבוד בלי לגעת בהם. הם קיימים לרגע שבו התוצאה כמעט טובה, ורוצים לדחוף אותה לכיוון מסוים.</p>
+
+<table>
+  <thead><tr><th>סליידר</th><th>מה הוא קובע</th><th>מתי להזיז</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="btnname">Tone</span></td>
+      <td>לפי מה נמדד "דמיון" בין שתי נקודות בשיר: לפי צבע הצליל (ברירת מחדל) או לפי ההרמוניה, כלומר האקורדים.</td>
+      <td>אם התפרים צורמים לאוזן — שווה לגרור ימינה ולנסות שוב.</td>
+    </tr>
+    <tr>
+      <td><span class="btnname">Edit length</span></td>
+      <td>כמה ארוכים הקטעים שנשארים בין חיתוך לחיתוך.</td>
+      <td>שמאלה = עריכה צפופה עם הרבה חיתוכים. ימינה = פחות חיתוכים וזרימה רגועה יותר.</td>
+    </tr>
+    <tr>
+      <td><span class="btnname">Allow &plusmn;</span></td>
+      <td>כמה שניות מותר לתוצאה לסטות מהמספר שביקשת.</td>
+      <td>ערך גדול נותן לכלי חופש למצוא חיתוך יפה יותר. ערך קטן מדי עלול להביא לכך שלא יימצא כלום.</td>
+    </tr>
+    <tr>
+      <td><span class="btnname">Min segment</span></td>
+      <td>האורך המינימלי של כל קטע רצוף, נמדד בפעימות.</td>
+      <td>אם התוצאה נשמעת "מקפצת" — מעלים. במצב <span class="en">auto</span> הכלי מחליט לבד.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2><span class="n">8</span>טיפים מהשטח</h2>
+
+<ul>
+  <li><b>תמיד בוחרים את שכבת המקור</b> — לא תוצאה קודמת של הכלי. אחרת מקצרים משהו שכבר קוצר, והאיכות יורדת.</li>
+  <li><b>רוצים גרסה אחרת באותו אורך?</b> פשוט מריצים שוב, או משנים את היעד בשנייה־שתיים. הניתוח כבר שמור, אז זה מיידי.</li>
+  <li><b>מוסיקת רקע ומוסיקת סטוק הן המקרה המושלם</b> — הרבה חזרות פנימיות, ולכן המון נקודות תפר טובות. שירים עם מבנה ייחודי שאינו חוזר הם המקרה הקשה.</li>
+  <li><b>לא כל אורך אפשרי בכל שיר.</b> לפני שנלחמים במספר מסוים — לוחצים על <span class="btnname">Analyse track &amp; suggest settings</span> ורואים מה השיר מסוגל לתת.</li>
+  <li><b>הקובץ נשמר בדיסק</b>, אז גם אם תמחקו את השכבה — הגרסה המקוצרת נשארת בתיקיית <span class="pathname">ReTune</span>.</li>
+</ul>
+
+<h2><span class="n">9</span>כשמשהו לא עובד</h2>
+
+<details class="faq">
+  <summary>הפאנל לא מופיע בתפריט <span class="en">Window &gt; Extensions</span></summary>
+  <div class="body">
+    כמעט תמיד הסיבה היא שאפטר אפקטס לא נסגר לגמרי אחרי ההתקנה. סוגרים את התוכנה לחלוטין ופותחים מחדש.
+    אם עדיין לא — מריצים את המתקין שוב ומוודאים שהוא מסיים בהודעת <span class="en">Done</span>.
+  </div>
+</details>
+
+<details class="faq">
+  <summary>עדכנתי גרסה, והפאנל מתנהג כמו קודם</summary>
+  <div class="body">
+    כפתור הרענון <span class="en">&#8635;</span> טוען מחדש רק את הממשק, לא את החלק שמדבר עם אפטר אפקטס.
+    אחרי כל התקנת גרסה חדשה חייבים לסגור את התוכנה לגמרי ולפתוח שוב.
+  </div>
+</details>
+
+<details class="faq">
+  <summary>ביומן מופיעה ההודעה <span class="en">engine missing for this platform</span></summary>
+  <div class="body">
+    חסרים קובצי המנוע לפלטפורמה שלך. זה קורה בדרך כלל כשמריצים את המתקין מתוך הזיפ במקום לחלץ אותו קודם.
+    מחלצים מחדש את החבילה במלואה ומריצים שוב את המתקין.
+  </div>
+</details>
+
+<details class="faq">
+  <summary>כתוב שהיעד אינו קצר מהשיר</summary>
+  <div class="body">
+    הכלי רק מקצר. אם השיר באורך 40 שניות אי אפשר לבקש ממנו 40 או 50 — צריך מספר קטן יותר. המינימום הוא 3 שניות.
+  </div>
+</details>
+
+<details class="faq">
+  <summary>כתוב שלשכבה שנבחרה אין קובץ מקור בדיסק</summary>
+  <div class="body">
+    נבחרה שכבה שאינה קובץ אודיו — למשל קומפוזיציה מקוננת או שכבת וידאו. בוחרים את שכבת קובץ המוסיקה עצמה.
+  </div>
+</details>
+
+<details class="faq">
+  <summary>סימון <span class="btnname">Keep</span> או <span class="btnname">Drop</span> לא נוצר</summary>
+  <div class="body">
+    סמן הזמן חייב לעמוד בתוך תחום השכבה שנבחרה. מזיזים אותו לאזור שבו השכבה נראית בטיימליין, ולוחצים שוב.
+  </div>
+</details>
+
+<details class="faq">
+  <summary>התוצאה נשמעת כמו חיתוך פשוט, לא כמו עריכה</summary>
+  <div class="body">
+    בדרך כלל זה שיר שאין בו מספיק חזרות פנימיות באורך שביקשת. מה שכדאי לנסות, לפי הסדר:
+    להעלות את <span class="btnname">Allow &plusmn;</span>, להחזיר את <span class="btnname">Min segment</span> ל־<span class="en">auto</span>,
+    ולבסוף לבחור אורך אחר מבין הירוקים שהכלי הציע.
+  </div>
+</details>
+
+<details class="faq">
+  <summary>איפה היומן המלא, אם צריך לשלוח אותו</summary>
+  <div class="body">
+    בווינדוס:
+    <div><span class="pathname">%APPDATA%\Adobe\CEP\extensions\com.misha.retune\logs\session.log</span></div>
+    במק:
+    <div><span class="pathname">~/Library/Application Support/Adobe/CEP/extensions/com.misha.retune/logs/session.log</span></div>
+  </div>
+</details>
+
+<h2><span class="n">10</span>הסרה</h2>
+<p>
+  מריצים את <code>uninstall-windows.bat</code> או את <code>uninstall-mac.command</code> מאותה תיקייה שממנה הותקן הכלי.
+  מודל זיהוי הקצב נשאר במקומו בכוונה, כי הוא משותף לכלים נוספים — אפשר למחוק אותו ידנית אם רוצים.
+</p>
+
+<div class="note bad">
+  <b>מה בטוח למחוק ומה לא</b>
+  התיקיות <span class="pathname">work</span> ו־<span class="pathname">logs</span> שבתוך תיקיית ההתקנה הן זמניות ונוצרות מחדש לבד —
+  אפשר למחוק אותן בכל רגע כדי לפנות מקום. בשאר התיקיות לא נוגעים.
+</div>
+
+<footer>
+  <div class="wrap" style="padding:0">
+    ReTune <span class="en">v0.1.8</span> · מדריך שימוש · 24.08.2026
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

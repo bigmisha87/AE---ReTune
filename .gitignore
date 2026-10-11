@@ -1,28 +1,35 @@
-# Panel scratch — regenerated on every run
-panel/logs/
-panel/work/
+# Panel scratch - regenerated on every run
+**/logs/
+**/work/
 
 # Compiled engine binaries. Deliberately NOT in git:
 #  - they are reproducible from README.md / MAC-BUILD.md in ~30 min
 #  - they link JUCE, so publishing them is redistribution under AGPLv3
 #    (see THIRD-PARTY.md); keeping them out avoids that until the
 #    licensing question is settled
-panel/engine/*.exe
-panel/engine/*.dll
-panel/engine/*.dylib
-panel/engine/warm_cache
-panel/engine/calibration_harness
+**/engine/*.exe
+**/engine/*.dll
+**/engine/*.dylib
+**/engine/warm_cache
+**/engine/calibration_harness
 
-# Packaged installers (~79MB each, mostly the AI model). Attach to a
-# GitHub Release instead of committing.
-releases/*.zip
+# Packaged installers and the AI model (~80-100MB each; GitHub's per-file
+# limit is 100MB). Attach zips to a GitHub Release instead of committing.
+*.zip
+*.onnx
 
-# Engine source tree, if cloned here for a rebuild
-reamix-src/
+# Engine source tree (a clone of the upstream reamix.me repo, with its own
+# git history) and third-party libraries. Local changes to it are kept as
+# patches in V02/more/patches/.
+V02/more/reamix-src/
 vendor/
+
+# Old backup of a broken library build
+_backup-bad-dylib/
 
 # Build tooling / local scratch
 tools/
 downloads/
 .venv/
 test-audio/
+.DS_Store

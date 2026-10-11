@@ -1,0 +1,70 @@
+diff --git a/src/ui/AnalysisDiskCache.cpp b/src/ui/AnalysisDiskCache.cpp
+index 79585e8..b16d7fb 100644
+--- a/src/ui/AnalysisDiskCache.cpp
++++ b/src/ui/AnalysisDiskCache.cpp
+@@ -363,6 +363,17 @@ namespace
+ 
+ juce::File AnalysisDiskCache::getCacheDirectory()
+ {
++    // Optional override used by integration tests and portable hosts. Normal
++    // ReTune installs do not set it and keep using the standard user cache.
++    const auto overridePath = juce::SystemStats::getEnvironmentVariable (
++        "RETUNE_CACHE_DIR", {});
++    if (overridePath.isNotEmpty())
++    {
++        juce::File dir (overridePath);
++        if (! dir.isDirectory()) dir.createDirectory();
++        return dir;
++    }
++
+     // macOS quirk (mirrors ModelManager.cpp): JUCE's
+     // userApplicationDataDirectory returns ~/Library on macOS, not
+     // ~/Library/Application Support — append manually so cache lives at
+diff --git a/tools/calibration_harness.cpp b/tools/calibration_harness.cpp
+index 9d327fe..80a8e4f 100644
+--- a/tools/calibration_harness.cpp
++++ b/tools/calibration_harness.cpp
+@@ -408,6 +408,14 @@ struct Run
+     // QUALITY_HARD_FLOOR (= 0.20 post-D3-flip). For "before" listening A/B
+     // pass `LEGACY_QUALITY_HARD_FLOOR = 0.45` explicitly via JSONL.
+     std::optional<double> qualityFloor;
++
++    // ReTune — AuditionBar slider params, matching RemixPipeline::Input
++    // defaults so untouched JSONL rows stay bit-exact with the GUI defaults.
++    double harmonicVsTimbre    { 0.0 };
++    double editLengthJumpScale { 1.0 };
++    int    editLengthSlider    { 50 };
++    double allowPmSeconds      { 5.0 };
++    int    minCutBeats         { 0 };
+ };
+ 
+ Run parseRun (const juce::var& v)
+@@ -448,6 +456,12 @@ Run parseRun (const juce::var& v)
+             r.userBlocksQueue.push_back ((int) queueVar[i]);
+     }
+     r.variation = (int) v.getProperty ("variation", 0);
++    // ReTune — optional AuditionBar slider params.
++    r.harmonicVsTimbre    = (double) v.getProperty ("harmonic_vs_timbre",     0.0);
++    r.editLengthJumpScale = (double) v.getProperty ("edit_length_jump_scale", 1.0);
++    r.editLengthSlider    = (int)    v.getProperty ("edit_length_slider",     50);
++    r.allowPmSeconds      = (double) v.getProperty ("allow_pm_seconds",       5.0);
++    r.minCutBeats         = (int)    v.getProperty ("min_cut_beats",          0);
+     r.outWav = v.getProperty ("out_wav", juce::String()).toString();
+     r.outCsv = v.getProperty ("out_csv", juce::String()).toString();
+     if (r.outWav.isEmpty() || r.outCsv.isEmpty())
+@@ -488,6 +502,12 @@ reamix::ui::RemixOutput driveRemixPipeline (
+     pin.userBlocksQueue    = run.userBlocksQueue;
+     if (useOverride)
+         pin.qualityWeightsOverride = run.weights;
++    // ReTune — AuditionBar slider params from JSONL.
++    pin.harmonic_vs_timbre     = run.harmonicVsTimbre;
++    pin.edit_length_jump_scale = run.editLengthJumpScale;
++    pin.edit_length_slider     = run.editLengthSlider;
++    pin.allow_pm_seconds       = run.allowPmSeconds;
++    pin.min_cut_beats          = run.minCutBeats;
+ 
+     std::atomic<bool>          done { false };
+     reamix::ui::RemixOutput    result;
+diff --git a/tools/dump_python_features.py b/tools/dump_python_features.py
+old mode 100755
+new mode 100644

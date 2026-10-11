@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>ReTune</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="header">
+    <span class="title">ReTune</span>
+    <span class="version" id="appVersion"></span>
+    <button id="btnHelp" title="Guide">?</button>
+    <button id="btnRefresh" title="Reload panel">&#x21bb;</button>
+  </div>
+
+  <div id="helpView" class="hidden">
+    <div class="help-head">
+      <span class="title">ReTune — מדריך</span>
+      <button id="btnHelpClose">סגור</button>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">♪ שורת המצב</span>
+      <span class="help-text">מראה איזו שכבת מוסיקה נבחרה בטיימליין ומה אורכה. חשוב: לוחצים על שכבת המקור (לא על תוצאה קודמת של הכלי) לפני הרצה.</span>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">Target duration</span>
+      <span class="help-text">האורך הרצוי בשניות. הכלי ישאף לפגוע בו במדויק.</span>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">Match comp length</span>
+      <span class="help-text">ממלא את אורך הקומפוזיציה הנוכחית בשדה היעד — למוסיקת רקע שצריכה לכסות את כל הסרטון.</span>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">Beat-aware remix</span>
+      <span class="help-text">חיתוך חכם מבוסס ביטים: המנוע מזהה נקודות דומות מוזיקלית ותופר ביניהן כך שהחיבור כמעט לא נשמע. מצטיין במוסיקת סטוק ורקע עם חזרות.</span>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">Keep / Drop markers</span>
+      <span class="help-text">מוסיפים מארקר בנקודת הזמן הנוכחית ומותחים אותו על האזור הרצוי. אורך היעד נשאר בתוקף: Drop אוסר על המנוע להשתמש באזור האדום, ו־Keep מחייב את התוצאה לכלול את האזור הירוק.</span>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">Tone</span>
+      <span class="help-text">איך למדוד "דמיון" בין נקודות חיתוך: שמאלה — לפי צבע הצליל (ברירת מחדל, מתאים לרוב), ימינה — לפי הרמוניה (אקורדים). שווה לנסות ימינה אם התפרים צורמים.</span>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">Edit length</span>
+      <span class="help-text">אורך הקטעים שנשמרים בין חיתוכים: שמאלה — יותר חיתוכים קצרים (עריכה צפופה), ימינה — פחות חיתוכים ארוכים (זורם יותר).</span>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">Allow ±</span>
+      <span class="help-text">כמה שניות מותר לתוצאה לסטות מהיעד. ערך גדול נותן למנוע חופש למצוא חיתוך יפה יותר.</span>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">Min segment</span>
+      <span class="help-text">אורך מינימלי (בביטים) לכל קטע רצוף — מונע "זפזופ" של קפיצות צפופות מדי.</span>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">Create Shortened Copy</span>
+      <span class="help-text">הכפתור הראשי. מנתח את הקובץ (בפעם הראשונה ~20 שניות, אחר כך מיידי), מחפש את החיתוך הטוב ביותר, שומר קובץ חדש בתיקיית ReTune ליד קובץ המקור, מייבא לקומפוזיציה מעל השכבה המקורית ומשתיק אותה. הכל בצעד ביטול אחד.</span>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">Log</span>
+      <span class="help-text">יומן הפעולות: מה נמצא, כמה תפרים ומה יובא לקומפוזיציה. אם משהו נכשל — ההסבר מופיע כאן.</span>
+    </div>
+
+    <div class="help-item">
+      <span class="help-term">&#x21bb;</span>
+      <span class="help-text">טוען מחדש את ממשק הפאנל. אחרי התקנת גרסה חדשה צריך לסגור את After Effects לחלוטין ולפתוח אותו שוב.</span>
+    </div>
+
+    <div class="help-text help-sub">
+      טיפ: רוצים גרסה אחרת של אותו אורך? הריצו שוב — או שנו מעט את היעד. הניתוח כבר שמור, אז זה עניין של שניות.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="status" id="rtStatus">Click your music layer in the timeline.</div>
+  </div>
+
+  <div class="section">
+    <div class="row">
+      <label for="rtTarget">Target duration</label>
+      <input type="number" id="rtTarget" value="30" min="3" step="1">
+      <span class="unit">sec</span>
+    </div>
+    <div class="row row-check">
+      <label><input type="checkbox" id="rtFitComp"> Match comp length</label>
+    </div>
+    <button id="rtRun" class="primary">Create Shortened Copy</button>
+    <div class="progress hidden" id="rtProgress">
+      <div class="progress-bar" id="rtProgressBar"></div>
+      <div class="progress-label" id="rtProgressLabel"></div>
+    </div>
+    <canvas id="rtWave" class="wave hidden"></canvas>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Markers</div>
+    <!--
+      KEEP/DROP markers are placed on the selected music layer at the playhead
+      (default 4s — stretch them in the timeline to cover the region). When any
+      exist, the target duration still applies. KEEP marks required audio and
+      DROP removes forbidden audio before the duration remix is calculated.
+    -->
+    <div class="row marker-row">
+      <button id="rtMarkKeep" class="chip chip-good">+ Keep marker</button>
+      <button id="rtMarkDrop" class="chip chip-drop">+ Drop marker</button>
+      <span id="rtMarkerCount" class="marker-count"></span>
+    </div>
+    <div class="suggest-why">Markers go on the music layer at the playhead.
+    Stretch them to cover the region. Green must appear in the shortened copy;
+    red is excluded. The target duration above still controls the result.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Tuning</div>
+    <!--
+      Defaults below match the engine's own neutral values (RemixPipeline::Input,
+      see patches/calibration_harness-sliders.patch):
+        harmonic_vs_timbre 0.0 · edit_length_slider 50 · allow_pm_seconds 5 ·
+        min_cut_beats 0
+      Every slider used to start pinned at its MAXIMUM, which told the engine to
+      use the longest possible segments and never cut below 32 beats. On a
+      ~120 BPM track that is ~16 s per segment, so a 30 s target fitted barely
+      two of them — one splice — and the result was indistinguishable from just
+      trimming the song. Starting neutral lets the engine actually restructure;
+      the sliders are still there to push it either way.
+    -->
+    <div class="slider-row">
+      <label>Tone</label>
+      <input type="range" id="rtTone" min="0" max="100" value="0">
+      <span class="slider-val" id="rtToneV">Timbre</span>
+    </div>
+    <div class="slider-row">
+      <label>Edit length</label>
+      <input type="range" id="rtEditLen" min="0" max="100" value="50">
+      <span class="slider-val" id="rtEditLenV">Default</span>
+    </div>
+    <div class="slider-row">
+      <label>Allow &plusmn;</label>
+      <input type="range" id="rtAllowPm" min="0" max="15" value="5">
+      <span class="slider-val" id="rtAllowPmV">5 s</span>
+    </div>
+    <div class="slider-row">
+      <label>Min segment</label>
+      <input type="range" id="rtMinSeg" min="0" max="32" value="0">
+      <span class="slider-val" id="rtMinSegV">auto</span>
+    </div>
+
+    <button id="rtSuggest" class="ghost">
+      <span class="ghost-icon">&#9673;</span>
+      <span>Analyse track &amp; suggest settings</span>
+    </button>
+    <div id="rtSuggestOut" class="suggest hidden"></div>
+  </div>
+
+  <div class="section grow">
+    <div class="section-title">Log</div>
+    <div id="log"></div>
+  </div>
+
+  <script src="js/libs/CSInterface.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/retune.js"></script>
+</body>
+</html>
